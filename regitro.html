@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Registro - Trading Predictor</title>
+  <link rel="shortcut icon" href="./logo.jpg" type="image/x-icon">
+  <style>
+    :root{
+      --bg-image: url('./AI-Day-Trading-Bots.webp');
+      --card: #0f1724;
+      --accent: #00a8e8;
+      --muted: #9aa6b2;
+      --success: #28a745;
+      --danger: #ff4f4f;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: Inter, system-ui, Arial, sans-serif;
+      background: var(--bg-image) no-repeat center/cover;
+      color:#e6eef6;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .overlay{
+      position:fixed; inset:0;
+      background: rgba(2,6,23,0.6);
+      backdrop-filter: blur(4px);
+      z-index:0;
+    }
+
+    .container{
+      position:relative;
+      z-index:2;
+      width:100%;
+      max-width:1100px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border-radius:14px;
+      padding:22px;
+      box-shadow:0 8px 40px rgba(2,6,23,0.6);
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:20px;
+      align-items:start;
+    }
+
+    /* Left: Plans */
+    .left {
+      padding:14px;
+    }
+    h1{margin:0 0 6px;font-size:1.6rem}
+    p.lead{margin:0 0 18px;color:var(--muted)}
+
+    .plans {
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+    .plan {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.12));
+      border:1px solid rgba(255,255,255,0.04);
+      padding:16px;
+      border-radius:12px;
+      min-width:200px;
+      flex:1 1 180px;
+      color:#eaf6ff;
+      transition: transform .18s, box-shadow .18s;
+      cursor:pointer;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .plan.selected{
+      transform:translateY(-6px);
+      box-shadow:0 12px 30px rgba(0,168,232,0.12);
+      border:1px solid rgba(0,168,232,0.26);
+    }
+    .plan h3{margin:0;font-size:1.05rem}
+    .price{font-weight:700;font-size:1.15rem;color:var(--accent)}
+    .features{color:var(--muted);margin:0;padding-left:18px}
+    .plan .choose{margin-top:auto;padding:10px;border-radius:8px;border:none;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+    .plan .choose[aria-pressed="true"]{background:#008fc3}
+
+    /* Right: Form */
+    .right {
+      background: rgba(2,6,23,0.45);
+      border-radius:12px;
+      padding:18px;
+      min-width:280px;
+    }
+    .form-row{display:flex;gap:10px;margin-bottom:12px}
+    .form-row .col{flex:1}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type="text"], input[type="email"], input[type="password"], input[type="file"], input[type="number"]{
+      width:100%; padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.02); color:#e6eef6;
+      outline:none;
+    }
+    input:focus{box-shadow:0 4px 18px rgba(0,168,232,0.08); border-color:rgba(0,168,232,0.18)}
+    .btn{
+      display:inline-block;padding:11px 14px;border-radius:10px;border:none;background:var(--accent);color:#002136;font-weight:700;cursor:pointer;width:100%;
+      margin-top:6px;
+    }
+    .small{font-size:13px;color:var(--muted);margin-top:8px}
+    .note{font-size:13px;color:var(--muted);margin-top:6px}
+
+    .voucher-preview{margin-top:8px;max-height:120px;object-fit:contain;border-radius:8px;border:1px solid rgba(255,255,255,0.03)}
+    .success{color:var(--success);font-weight:700}
+    .error{color:var(--danger);font-weight:700}
+
+    /* footer links */
+    .links{display:flex;gap:10px;justify-content:space-between;margin-top:12px}
+    .links a{color:#bfeeff;text-decoration:underline;font-size:14px}
+
+    /* responsive */
+    @media (max-width: 980px){
+      .container{grid-template-columns: 1fr; padding:16px}
+      .right{order:2}
+      .left{order:1}
+    }
+    @media (max-width:520px){
+      h1{font-size:1.25rem}
+      .plan{min-width:100%}
+      .plans{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" aria-hidden="true"></div>
+
+  <div class="container" role="main" aria-label="Registro Trading Predictor">
+    <!-- LEFT: plans -->
+    <div class="left">
+      <h1>Crear cuenta</h1>
+      <p class="lead">Hola <strong>Miguel Montenegro</strong>, ¿qué haremos hoy? Elige un plan y completa tu registro.</p>
+
+      <div class="plans" id="plans">
+        <div class="plan" data-plan="basico" tabindex="0" aria-pressed="false">
+          <h3>Plan Básico</h3>
+          <div class="price">$50</div>
+          <ul class="features">
+            <li>Predicción diaria</li>
+            <li>Acceso limitado a señales</li>
+            <li>Soporte estándar (tiempo laboral)</li>
+          </ul>
+          <button class="choose" type="button">Seleccionar Básico</button>
+        </div>
+
+        <div class="plan" data-plan="standard" tabindex="0" aria-pressed="false">
+          <h3>Plan Standard</h3>
+          <div class="price">$100</div>
+          <ul class="features">
+            <li>Predicción 3 veces al día</li>
+            <li>Señales premium</li>
+            <li>Soporte prioritario</li>
+          </ul>
+          <button class="choose" type="button">Seleccionar Standard</button>
+        </div>
+
+        <div class="plan" data-plan="super" tabindex="0" aria-pressed="false">
+          <h3>Super Plan</h3>
+          <div class="price">$150</div>
+          <ul class="features">
+            <li>Predicción ilimitada en tiempo real</li>
+            <li>Estrategias avanzadas</li>
+            <li>Soporte 24/7</li>
+          </ul>
+          <button class="choose" type="button">Seleccionar Super</button>
+        </div>
+      </div>
+
+      <p class="note">Selecciona el plan para que el formulario lo incluya automáticamente. Los pagos se procesan fuera de esta demo; aquí solo subes el voucher para validación.</p>
+    </div>
+
+    <!-- RIGHT: register form -->
+    <aside class="right" aria-labelledby="formTitle">
+      <h2 id="formTitle">Formulario de registro</h2>
+
+      <form id="registerForm" novalidate>
+        <div class="form-row">
+          <div class="col">
+            <label for="fullname">Nombre completo</label>
+            <input id="fullname" name="fullname" type="text" placeholder="Ej. Miguel Montenegro" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="col">
+            <label for="email">Correo electrónico</label>
+            <input id="emailField" name="email" type="email" placeholder="ejemplo@correo.com" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="col">
+            <label for="password">Contraseña (opcional — si lo dejas vacío se generará una)</label>
+            <input id="passwordField" name="password" type="password" placeholder="Escribe una contraseña o deja vacío" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="col">
+            <label for="dni">Número de DNI (recomendado para procesar más rápido)</label>
+            <input id="dni" name="dni" type="text" placeholder="DNI / documento" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="col">
+            <label for="voucherNumber">Número de voucher / referencia de pago</label>
+            <input id="voucherNumber" name="voucherNumber" type="text" placeholder="Ej. 20250412-XXXX" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="col">
+            <label for="voucherFile">Subir voucher (imagen o PDF)</label>
+            <input id="voucherFile" name="voucherFile" type="file" accept="image/*,.pdf" />
+            <img id="voucherPreview" class="voucher-preview" alt="Vista previa voucher" style="display:none" />
+          </div>
+        </div>
+
+        <!-- hidden plan -->
+        <input type="hidden" id="selectedPlan" name="selectedPlan" value="" />
+
+        <div id="formMessage" class="small" role="status" aria-live="polite"></div>
+
+        <button type="submit" class="btn">Crear cuenta</button>
+
+        <div class="links">
+          <a href="index.html">Volver al inicio</a>
+          <a href="entrar.html">Ir a Entrar</a>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <script>
+    // --- Lógica de selección de plan ---
+    const plans = document.querySelectorAll('.plan');
+    const selectedPlanInput = document.getElementById('selectedPlan');
+    plans.forEach(plan => {
+      const chooseBtn = plan.querySelector('.choose');
+      function select(){
+        // deseleccionar todos
+        plans.forEach(p => {
+          p.classList.remove('selected');
+          p.setAttribute('aria-pressed','false');
+        });
+        plan.classList.add('selected');
+        plan.setAttribute('aria-pressed','true');
+        selectedPlanInput.value = plan.dataset.plan;
+        // mostrar mensaje breve
+        document.getElementById('formMessage').textContent = 'Plan seleccionado: ' + plan.dataset.plan.toUpperCase();
+      }
+      plan.addEventListener('click', select);
+      chooseBtn.addEventListener('click', (e) => { e.stopPropagation(); select(); });
+      plan.addEventListener('keypress', (e) => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(); }});
+    });
+
+    // --- Preview voucher ---
+    const voucherFile = document.getElementById('voucherFile');
+    const voucherPreview = document.getElementById('voucherPreview');
+    voucherFile.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if(!f) { voucherPreview.style.display='none'; voucherPreview.src=''; return; }
+      if(f.type === 'application/pdf'){
+        // mostrar icono genérico para pdf
+        voucherPreview.style.display='block';
+        voucherPreview.alt = 'Voucher (PDF)';
+        voucherPreview.src = 'https://i.ibb.co/7tV3v1y/pdf-placeholder.png';
+      } else {
+        const url = URL.createObjectURL(f);
+        voucherPreview.src = url;
+        voucherPreview.style.display='block';
+      }
+    });
+
+    // --- Generador de contraseña segura ---
+    function generarPassword(len = 10){
+      const s = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*()';
+      let pwd = '';
+      for(let i=0;i<len;i++) pwd += s.charAt(Math.floor(Math.random()*s.length));
+      return pwd;
+    }
+
+    // --- Guardado simulado en localStorage ---
+    function guardarUsuario(obj){
+      const key = 'tp_users_v1';
+      const raw = localStorage.getItem(key);
+      let arr = raw ? JSON.parse(raw) : [];
+      arr.push(obj);
+      localStorage.setItem(key, JSON.stringify(arr));
+    }
+
+    // --- Form submit ---
+    const form = document.getElementById('registerForm');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('fullname').value.trim();
+      const email = document.getElementById('emailField').value.trim();
+      let password = document.getElementById('passwordField').value;
+      const dni = document.getElementById('dni').value.trim();
+      const voucherNum = document.getElementById('voucherNumber').value.trim();
+      const plan = selectedPlanInput.value;
+
+      const msg = document.getElementById('formMessage');
+
+      // validaciones simples
+      if(!plan){
+        msg.textContent = 'Por favor selecciona un plan antes de registrarte.';
+        msg.className = 'error';
+        return;
+      }
+      if(!name || !email){
+        msg.textContent = 'Completa tu nombre y correo.';
+        msg.className = 'error';
+        return;
+      }
+      // generar password si no hay
+      if(!password){
+        password = generarPassword(12);
+      }
+
+      // preparar objeto (no enviar a servidor en esta demo)
+      const user = {
+        name, email, password, dni, voucherNum, plan,
+        voucherFileName: voucherFile.files[0] ? voucherFile.files[0].name : null,
+        createdAt: new Date().toISOString()
+      };
+
+      // guardar local simulación
+      guardarUsuario(user);
+
+      // mostrar éxito y contraseña generada (si fue generada)
+      msg.innerHTML = '<span class="success">Registro exitoso.</span>';
+      if(!document.getElementById('passwordField').value){
+        msg.innerHTML += '<div class="small">Contraseña generada: <strong style="color:#fff;background:#062b3a;padding:4px 8px;border-radius:6px;margin-left:8px;">' + password + '</strong></div>';
+      } else {
+        msg.innerHTML += '<div class="small">Usaste tu propia contraseña.</div>';
+      }
+
+      // limpiar form parcialmente
+      form.reset();
+      selectedPlanInput.value = '';
+      voucherPreview.style.display = 'none';
+
+      // opcional: redirigir a entrar.html después de 2.5s
+      setTimeout(()=>{ window.location.href = 'entrar.html'; }, 2500);
+    });
+  </script>
+</body>
+</html>

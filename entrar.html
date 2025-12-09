@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Demo Pro</title>
+<link rel="shortcut icon" href="./logo.jpg" type="image/x-icon">
+
+<style>
+    body {
+        margin: 0;
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #0B0E11;
+        color: #f1f1f1;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+        padding: 25px;
+    }
+
+    h1 {
+        text-align: center;
+        font-size: 30px;
+        margin-bottom: 5px;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #a7b3c2;
+        margin-bottom: 25px;
+        font-size: 17px;
+    }
+
+    .card {
+        background: #131722;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 0 0 12px rgba(0,0,0,0.35);
+    }
+
+    .card h2 {
+        margin-top: 0;
+        font-size: 21px;
+    }
+
+    button {
+        background: #1E90FF;
+        border: none;
+        padding: 12px 20px;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        color: white;
+        margin-right: 10px;
+        transition: .2s;
+        font-weight: 600;
+    }
+
+    button:hover {
+        background: #3AA0FF;
+    }
+
+    .danger {
+        background: #E23E3E;
+    }
+
+    .danger:hover {
+        background: #FF4F4F;
+    }
+
+    canvas {
+        width: 100%;
+        background: #0F131A;
+        border-radius: 8px;
+    }
+
+    #predBot {
+        font-size: 22px;
+        font-weight: bold;
+        color: #75b3ff;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📈 Trading Demo – Velas Infinitas</h1>
+    <p class="subtitle">Nueva vela cada 15 segundos + Bot inteligente</p>
+
+    <!-- SALDO -->
+    <div class="card">
+        <h2>Saldo Demo</h2>
+        <p style="font-size:24px;">💰 <span id="saldo">1000.00</span> USD</p>
+    </div>
+
+    <!-- USUARIO -->
+    <div class="card">
+        <h2>Tu predicción</h2>
+        <button onclick="elegir('sube')">📈 Subirá</button>
+        <button class="danger" onclick="elegir('baja')">📉 Bajará</button>
+        <p id="predUsuario"></p>
+    </div>
+
+    <!-- BOT -->
+    <div class="card">
+        <h2>Predicción del Bot 🤖</h2>
+        <p id="predBot">Esperando análisis...</p>
+    </div>
+
+    <!-- GRAFICO -->
+    <div class="card">
+        <h2>Gráfico – Velas Infinitas</h2>
+        <canvas id="chart" width="900" height="350"></canvas>
+    </div>
+
+    <!-- RESULTADO -->
+    <div class="card">
+        <h2>Resultado</h2>
+        <p id="resultado" style="font-size:20px;"></p>
+    </div>
+
+</div>
+
+<script>
+// =============================================================
+// VARIABLES
+// =============================================================
+let saldo = 1000;
+let userPrediction = null;
+let botPrediction = null;
+
+const canvas = document.getElementById("chart");
+const ctx = canvas.getContext("2d");
+
+let velas = [];
+let precioActual = 100;
+
+// =============================================================
+// GENERAR NUEVA VELA
+// =============================================================
+function generarVela() {
+    let open = precioActual;
+    let movimiento = (Math.random() - 0.5) * 10;
+    let close = open + movimiento;
+    precioActual = close;
+
+    let high = Math.max(open, close) + Math.random() * 3;
+    let low = Math.min(open, close) - Math.random() * 3;
+
+    velas.push({ open, close, high, low });
+
+    if (velas.length > 200) velas.shift();
+
+    dibujar();
+}
+
+// =============================================================
+// DIBUJAR VELAS EN CANVAS
+// =============================================================
+function dibujar() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    let ancho = 6;
+    let espacio = 5;
+    let escala = 2;
+
+    velas.forEach((v, i) => {
+        let x = i * (ancho + espacio);
+
+        let color = v.close > v.open ? "#00FF7F" : "#FF4C4C";
+
+        let yOpen = canvas.height - (v.open * escala);
+        let yClose = canvas.height - (v.close * escala);
+        let yHigh = canvas.height - (v.high * escala);
+        let yLow = canvas.height - (v.low * escala);
+
+        // Mecha
+        ctx.strokeStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(x + ancho / 2, yHigh);
+        ctx.lineTo(x + ancho / 2, yLow);
+        ctx.stroke();
+
+        // Cuerpo
+        ctx.fillStyle = color;
+        ctx.fillRect(x, Math.min(yOpen, yClose), ancho, Math.abs(yClose - yOpen));
+    });
+}
+
+// =============================================================
+// USUARIO ELIGE
+// =============================================================
+function elegir(opcion) {
+    userPrediction = opcion;
+    document.getElementById("predUsuario").innerHTML =
+        "Elegiste: <b>" + (opcion === "sube" ? "SUBIRÁ 📈" : "BAJARÁ 📉") + "</b>";
+}
+
+// =============================================================
+// BOT INTELIGENTE
+// =============================================================
+function predecirBot() {
+    if (velas.length < 3) return;
+
+    let v1 = velas[velas.length - 1];
+    let v2 = velas[velas.length - 2];
+    let v3 = velas[velas.length - 3];
+
+    let alcista = v1.close > v1.open &&
+                  v2.close > v2.open &&
+                  v3.close > v3.open;
+
+    let bajista = v1.close < v1.open &&
+                  v2.close < v2.open &&
+                  v3.close < v3.open;
+
+    if (alcista) botPrediction = "sube";
+    else if (bajista) botPrediction = "baja";
+    else botPrediction = Math.random() > 0.5 ? "sube" : "baja";
+
+    document.getElementById("predBot").innerHTML =
+        "El bot predice: <b>" + (botPrediction === "sube" ? "SUBIRÁ 📈" : "BAJARÁ 📉") + "</b>";
+}
+
+// =============================================================
+// EVALUAR RESULTADO
+// =============================================================
+function evaluar() {
+    if (!velas.length > 2) return;
+
+    let ultima = velas[velas.length - 1];
+    let anterior = velas[velas.length - 2];
+
+    let subio = ultima.close > anterior.close;
+
+    let texto = "";
+
+    // Usuario
+    if (userPrediction) {
+        if ((subio && userPrediction === "sube") || (!subio && userPrediction === "baja")) {
+            saldo += 50;
+            texto += "🎉 ¡Usuario acertó! (+50 USD)<br>";
+        } else {
+            saldo -= 50;
+            texto += "❌ Usuario falló (-50 USD)<br>";
+        }
+    }
+
+    // Bot
+    if (botPrediction) {
+        if ((subio && botPrediction === "sube") || (!subio && botPrediction === "baja")) {
+            texto += "🤖 ¡Bot acertó!<br>";
+        } else {
+            texto += "🤖 Bot falló<br>";
+        }
+    }
+
+    userPrediction = null;
+
+    document.getElementById("resultado").innerHTML = texto;
+    document.getElementById("saldo").textContent = saldo.toFixed(2);
+}
+
+// =============================================================
+// INTERVALO → CADA 15 SEGUNDOS
+// =============================================================
+setInterval(() => {
+    predecirBot();   // Bot predice ANTES de la vela
+    generarVela();   // Se crea vela nueva
+    evaluar();       // Se evalúa
+}, 15000);
+
+// PRIMERA VELA
+generarVela();
+predecirBot();
+
+// =============================
+// BOT INTELIGENTE 2.0 (MEJORADO)
+// =============================
+function predecirBot() {
+    if (velas.length < 4) return;
+
+    let v1 = velas[velas.length - 1]; // vela actual
+    let v2 = velas[velas.length - 2];
+    let v3 = velas[velas.length - 3];
+    let v4 = velas[velas.length - 4];
+
+    // Tendencia sencilla
+    let tendenciaAlcista =
+        v1.close > v1.open &&
+        v2.close > v2.open &&
+        v3.close > v3.open;
+
+    let tendenciaBajista =
+        v1.close < v1.open &&
+        v2.close < v2.open &&
+        v3.close < v3.open;
+
+    // Momentum (fuerza de la última vela)
+    let momentum = v1.close - v1.open;
+
+    // Fuerza de movimiento (open vs close anterior)
+    let fuerza = v1.close - v2.close;
+
+    // Volumen sintético basado en rango alto-bajo
+    let volumen = (v1.high - v1.low);
+
+    // ==============================
+    // LÓGICA FINAL DE PREDICCIÓN
+    // ==============================
+    if (tendenciaAlcista && momentum > 0 && fuerza > 0) {
+        botPrediction = "sube";
+    }
+    else if (tendenciaBajista && momentum < 0 && fuerza < 0) {
+        botPrediction = "baja";
+    }
+    else if (volumen > 5 && momentum > 0) {
+        botPrediction = "sube"; 
+    }
+    else if (volumen > 5 && momentum < 0) {
+        botPrediction = "baja";
+    }
+    else {
+        // En caso lateral → probabilidad inteligente
+        botPrediction = fuerza >= 0 ? "sube" : "baja";
+    }
+
+    // Mostrar predicción
+    document.getElementById("predBot").innerHTML =
+        "El bot predice: <b>" + 
+        (botPrediction === "sube" ? "SUBIRÁ 📈" : "BAJARÁ 📉") +
+        "</b>";
+}
+
+</script>
+
+</body>
+</html>
